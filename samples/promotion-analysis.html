@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Promotion Analysis Dashboard · Power BI sample · Adriana Smock</title>
-<meta name="description" content="Which promotions actually paid for themselves? This report measures every promo week against a baseline built from the surrounding non-promo weeks, then shows lift, incremental units, spend and ROI by retailer, product line and season.">
+<meta name="description" content="Which promotions actually earned their discount? This report compares every promo week with a baseline from the same retailer and SKU’s non-promo weeks in the same month, then shows unit lift, incremental units, sales lift and which retailer × SKU pairs fall below break-even.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>:root{--bg:#f7f8fa;--surface:#fff;--text:#16181d;--muted:#5b6270;--border:#e3e6eb;--accent:#007a7a;--accent-soft:#e3f4ee;--code:#0f1342;--code-text:#e8eaee}
@@ -37,77 +37,69 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;border-top:1px soli
 <header>
   <p class="eyebrow">Power BI sample · Trade marketing · Promo post-event analysis</p>
   <h1>Promotion Analysis Dashboard</h1>
-  <p class="lead">Which promotions actually paid for themselves? This report measures every promo week against a baseline built from the surrounding non-promo weeks, then shows lift, incremental units, spend and ROI by retailer, product line and season.</p>
+  <p class="lead">Which promotions actually earned their discount? This report compares every promo week with a baseline from the same retailer and SKU’s non-promo weeks in the same month, then shows unit lift, incremental units, sales lift and which retailer × SKU pairs fall below break-even.</p>
   <span class="note">Saltbrush Snack Co. is a fictional brand. Every number on this page comes from an invented dataset, not from an employer or client.</span>
-  <figure><a href="../images/samples/promotion-analysis.png"><img src="../images/samples/promotion-analysis.png" alt="Promotion Analysis Dashboard preview for the fictional brand Saltbrush Snack Co." width="2400" height="1350"></a>
-  <figcaption>Dashboard preview. Click to open full size.</figcaption></figure>
-  <div class="tags"><span class="tag">Power BI</span><span class="tag">DAX</span><span class="tag">Promo lift</span><span class="tag">Baseline modeling</span><span class="tag">Trade ROI</span></div>
-  <div class="btns"><a class="btn primary" href="../demo/?p=promo">Open this report in the live demo</a><a class="btn" href="../index.html#walkthrough">Watch the walkthrough</a></div>
+  <figure><a href="../images/samples/promotion-analysis.png"><img src="../images/samples/promotion-analysis.png" alt="Promotion Analysis report in Power BI for the fictional brand Saltbrush Snack Co.: promo events, unit lift, incremental units, lift by month and by retailer, and an SKU promo scorecard" width="1920" height="1080"></a>
+  <figcaption>Overview page of the Power BI report. Click to open full size.</figcaption></figure>
+  <div class="tags"><span class="tag">Power BI</span><span class="tag">DAX</span><span class="tag">Power Query</span><span class="tag">Promo lift</span><span class="tag">Baseline modeling</span><span class="tag">Break-even analysis</span></div>
+  <div class="btns"><a class="btn primary" href="../demo/?p=promo">Try the interactive web version</a><a class="btn" href="../index.html#walkthrough">Watch the walkthrough</a></div>
 </header>
 <section><div class="grid">
-  <div class="box"><h3>What the report answers</h3><ul><li>A promo calendar: how many SKUs were on promotion at each retailer, each week</li><li>Lift vs. ROI for every promo week, with a break-even line</li><li>Promo ROI and lift by retailer</li><li>The best and worst retailer × product line combinations, and lift and ROI by quarter</li></ul></div>
-  <div class="box"><h3>What the sample data shows</h3><p>Promotions lifted units +41% above baseline, but only 39% of the 437 promo weeks paid back their spend, for an overall ROI of −17%. Summit Grocery returns +30% on a +78% lift, while Mountain Market takes the most spend ($17K) at −37% and Corner Convenience is lowest at −54%. Popcorn is the only line near break-even (+1%), so the next step is moving promo weeks toward the retailers and lines that earn them back.</p></div>
+  <div class="box"><h3>What the report answers</h3><ul><li><b>Overview:</b> promo events, unit lift, incremental units, sales $ lift and the week after a promo, each against last year; unit lift by month against the break-even line; incremental units and sales by product line; an SKU promo scorecard</li><li><b>Promo Calendar:</b> weekly units vs. baseline (every spike is a promo week), promo weeks by SKU and month, and the share of weeks on promo by retailer</li><li><b>By Retailer:</b> unit lift for every SKU at every retailer, sales $ lift by retailer and a retailer summary</li></ul></div>
+  <div class="box"><h3>What the sample data shows</h3><p>In fiscal 2026, 389 promo events lifted units +41% over baseline (4.8 points less than the year before) and added 40.8K incremental units, but sales dollars rose only +12.7% because of the discount. Lift ranged from +82% at Summit Grocery to +20% at Corner Convenience, the only retailer below break-even, where promo weeks lost 4% of sales dollars. 11 of 72 retailer × SKU pairs fall below break-even (one more than last year), and sales the week after a promo are flat (−0.2%), so there is little sign of shoppers stocking up.</p></div>
 </div></section>
 <section><h2>Data model</h2>
-  <p class="lead" style="font-size:16px">A star schema: one fact table with the numbers, and dimension tables for filtering. Relationships are one-to-many from each dimension to the fact table on its ID or key column.</p>
-  <table><tr><th>Table</th><th>Contents</th></tr><tr><td><code>fact_retail_sales</code></td><td>Week × retailer × SKU scan data, with calculated columns for baseline velocity, baseline units, incremental units, promo spend and incremental gross profit</td></tr><tr><td><code>dim_week</code></td><td>Week ending and fiscal week (used for the ±4-week baseline window)</td></tr><tr><td><code>dim_product</code></td><td>SKU, product line, unit cost</td></tr><tr><td><code>dim_retailer</code></td><td>Retailer and channel</td></tr></table>
+  <p class="lead" style="font-size:16px">A star schema: fact tables hold the numbers and dimension tables are used for filtering. Relationships are one-to-many from each dimension to the fact table on its ID or key column.</p>
+  <table><tr><th>Table</th><th>Contents</th></tr><tr><td><code>fact_retail_sales</code></td><td>Week × retailer × SKU scan data: stores selling, units, dollars, promo flag and shelf price. Power Query adds the baseline units and flags for the first week of each promo and the week after it</td></tr><tr><td><code>dim_month</code></td><td>Calendar months with fiscal year (November–October, named for the year it ends in) and fiscal month, for the year-over-year comparisons</td></tr><tr><td><code>dim_week</code></td><td>Week ending and fiscal week</td></tr><tr><td><code>dim_product</code></td><td>SKU, product line, flavor, list price and unit cost</td></tr><tr><td><code>dim_retailer</code></td><td>Retailer, channel and store count</td></tr></table>
 </section>
-<section><h2>Definitions &amp; caveats</h2><div class="box"><ul><li><b>Baseline</b> = average non-promo velocity (units per store selling) for the same retailer and SKU within 4 fiscal weeks either side, times stores selling in the promo week.</li><li><b>Lift</b> = promo units ÷ baseline units − 1. <b>Incremental units</b> = promo units − baseline units.</li><li><b>Promo spend</b> is the brand-funded half of the shelf discount. <b>Incremental gross profit</b> = incremental units × (wholesale price − unit cost).</li><li><b>Promo ROI</b> = (incremental gross profit − spend) ÷ spend. It ignores halo, cannibalization and pantry-loading (post-promo dips), which a production model would test.</li><li>Period: promo weeks in the latest 52 weeks; the baseline can use non-promo weeks just outside that window.</li></ul><p style="margin-top:10px">This is a portfolio sample built on invented data. Before using measures like these in production, I validate them against source totals and agree the definitions with the business.</p></div></section>
-<section><h2>Key DAX measures</h2><pre><code>-- Calculated columns on fact_retail_sales
-Velocity = DIVIDE ( fact_retail_sales[Units], fact_retail_sales[StoresSelling] )
-FiscalWeek = RELATED ( dim_week[FiscalWeek] )
+<section><h2>Definitions &amp; caveats</h2><div class="box"><ul><li><b>Baseline units</b> = units per store in the same retailer and SKU’s non-promo weeks of the same month, times the stores selling in the promo week. If every week that month was on promo, it falls back to the fiscal-year average.</li><li><b>Unit lift</b> = promo units ÷ baseline units − 1. <b>Incremental units</b> = promo units − baseline units.</li><li><b>Sales $ lift</b> compares promo-week sales with the baseline units valued at full shelf price, so it shows what the discount gave back.</li><li><b>Break-even lift</b> = the unit lift needed to keep sales dollars flat at the average promo discount: 1 ÷ (1 − discount) − 1. With a discount of about 20%, that is a 25% lift.</li><li><b>Promo event</b> = a run of consecutive promo weeks for one retailer and SKU. <b>Week after promo</b> compares the first non-promo week after an event with its baseline; a drop would suggest pantry-loading.</li><li>Fiscal year runs November–October and “vs PY” compares the same fiscal months a year earlier. The analysis does not test halo or cannibalization between SKUs.</li></ul><p style="margin-top:10px">This is a portfolio sample built on invented data. Before using measures like these in production, I validate them against source totals and agree the definitions with the business.</p></div></section>
+<section><h2>Key DAX measures</h2><pre><code>Promo Units =
+CALCULATE ( [Units Sold], fact_retail_sales[PromoFlag] = 1 )
 
--- Baseline: average non-promo velocity for the same retailer and SKU within 4 weeks either side.
--- ALL() over named columns (not the whole table) avoids a circular dependency.
-Baseline Velocity =
-VAR R = fact_retail_sales[RetailerID]
-VAR S = fact_retail_sales[SKU]
-VAR W = fact_retail_sales[FiscalWeek]
-RETURN
-    IF ( fact_retail_sales[PromoFlag] = 1,
-        AVERAGEX (
-            FILTER (
-                ALL ( fact_retail_sales[RetailerID], fact_retail_sales[SKU], fact_retail_sales[PromoFlag],
-                      fact_retail_sales[FiscalWeek], fact_retail_sales[Velocity] ),
-                fact_retail_sales[RetailerID] = R &amp;&amp; fact_retail_sales[SKU] = S
-                    &amp;&amp; fact_retail_sales[PromoFlag] = 0 &amp;&amp; ABS ( fact_retail_sales[FiscalWeek] - W ) &lt;= 4
-            ),
-            fact_retail_sales[Velocity]
-        )
-    )
-
-Baseline Units = IF ( fact_retail_sales[PromoFlag] = 1, fact_retail_sales[Baseline Velocity] * fact_retail_sales[StoresSelling] )
-Incremental Units = IF ( fact_retail_sales[PromoFlag] = 1, fact_retail_sales[Units] - fact_retail_sales[Baseline Units] )
--- Brand funds half of the shelf discount in this sample
-Promo Spend = IF ( fact_retail_sales[PromoFlag] = 1,
-    ( fact_retail_sales[Units] * fact_retail_sales[ShelfListPrice] - fact_retail_sales[Dollars] ) * 0.5 )
-Incremental GP = IF ( fact_retail_sales[PromoFlag] = 1,
-    fact_retail_sales[Incremental Units] * ( fact_retail_sales[ShelfListPrice] * 0.62 - RELATED ( dim_product[UnitCost] ) ) )
-
--- Measures
-Promo Weeks = CALCULATE ( COUNTROWS ( fact_retail_sales ), fact_retail_sales[PromoFlag] = 1 )
+Promo Baseline Units =
+CALCULATE ( [Baseline Units Total], fact_retail_sales[PromoFlag] = 1 )
 
 Promo Lift % =
-DIVIDE ( CALCULATE ( SUM ( fact_retail_sales[Units] ), fact_retail_sales[PromoFlag] = 1 ),
-         SUM ( fact_retail_sales[Baseline Units] ) ) - 1
+DIVIDE ( [Promo Units], [Promo Baseline Units] ) - 1
 
-Total Incremental Units = SUM ( fact_retail_sales[Incremental Units] )
-Total Promo Spend = SUM ( fact_retail_sales[Promo Spend] )
-Total Incremental GP = SUM ( fact_retail_sales[Incremental GP] )
+Incremental Units =
+[Promo Units] - [Promo Baseline Units]
 
-Promo ROI = DIVIDE ( [Total Incremental GP] - [Total Promo Spend], [Total Promo Spend] )
+Promo Sales =
+CALCULATE ( [Retail Sales], fact_retail_sales[PromoFlag] = 1 )
 
-% Promo Weeks Paid Back =
-DIVIDE (
-    COUNTROWS ( FILTER ( fact_retail_sales,
-        fact_retail_sales[PromoFlag] = 1 &amp;&amp; fact_retail_sales[Incremental GP] &gt; fact_retail_sales[Promo Spend] ) ),
-    [Promo Weeks]
-)</code></pre></section>
+Promo Baseline Sales =
+CALCULATE ( SUMX ( fact_retail_sales, fact_retail_sales[Baseline Units] * fact_retail_sales[ShelfListPrice] ), fact_retail_sales[PromoFlag] = 1 )
+
+Sales Lift % =
+DIVIDE ( [Promo Sales], [Promo Baseline Sales] ) - 1
+
+Promo Discount % =
+1 - DIVIDE ( [Promo Sales], CALCULATE ( SUMX ( fact_retail_sales, fact_retail_sales[Units] * fact_retail_sales[ShelfListPrice] ), fact_retail_sales[PromoFlag] = 1 ) )
+
+Break-even Lift % =
+DIVIDE ( 1, 1 - [Promo Discount %] ) - 1
+
+Pairs Below Break-even =
+VAR t = FILTER ( CROSSJOIN ( VALUES ( dim_product[SKU] ), VALUES ( dim_retailer[RetailerID] ) ), NOT ISBLANK ( [Promo Lift %] ) ) RETURN COUNTROWS ( FILTER ( t, [Promo Lift %] &lt; [Break-even Lift %] ) ) + 0
+
+Post-Promo Change % =
+DIVIDE ( CALCULATE ( [Units Sold], fact_retail_sales[Is Post Promo] = 1 ), CALCULATE ( [Baseline Units Total], fact_retail_sales[Is Post Promo] = 1 ) ) - 1</code></pre>
+<p style="color:var(--muted);font-size:15px;margin:0 0 8px">The baseline is built in Power Query, not DAX, so it is calculated once at refresh (from the fact_retail_sales query):</p><pre><code>// baseline = units per store in non-promo weeks of the same month, same retailer + SKU
+NonPromo = Table.SelectRows(WithMonth, each [PromoFlag] = 0),
+BaseM = Table.Group(NonPromo, {"RetailerID", "SKU", "MonthStart"},
+    {{"MUnits", each List.Sum([Units]), type number},
+     {"MStoreWeeks", each List.Sum([StoresSelling]), type number}}),
+...
+WithBase = Table.AddColumn(JoinY, "Baseline Units", each
+    if [MStoreWeeks] &lt;&gt; null and [MStoreWeeks] &gt; 0 then [MUnits] / [MStoreWeeks] * [StoresSelling]
+    else if [YStoreWeeks] &lt;&gt; null and [YStoreWeeks] &gt; 0 then [YUnits] / [YStoreWeeks] * [StoresSelling]
+    else null, type number)</code></pre></section>
 <section><h2>Sample data</h2>
   <p>Download the CSV files to rebuild this report: <a href="data/fact_retail_sales.csv">fact_retail_sales.csv</a> · <a href="data/dim_week.csv">dim_week.csv</a> · <a href="data/dim_product.csv">dim_product.csv</a> · <a href="data/dim_retailer.csv">dim_retailer.csv</a>, or get <a href="data/saltbrush-sample-data.zip">all sample files (.zip)</a>.</p>
   <div class="btns"><a class="btn primary" href="https://synesisanalytics.com/consultation">Want this for your brand? Book a consultation</a><a class="btn" href="../index.html#samples">All samples</a></div>
 </section>
-<section><h2>More samples</h2><div class="more"><a href="retail-sell-through.html">Retail sell-through &rarr;</a><a href="inventory-weeks-of-supply.html">Inventory &amp; weeks of supply &rarr;</a><a href="forecast-accuracy.html">Forecast accuracy &amp; S&amp;OP &rarr;</a><a href="trade-spend-margin.html">Trade spend &amp; margin &rarr;</a><a href="sku-profitability.html">SKU profitability &rarr;</a><a href="pricing-profitability.html">Pricing &amp; profitability &rarr;</a></div></section>
+<section><h2>More samples</h2><div class="more"><a href="pricing-profitability.html">Pricing &amp; profitability &rarr;</a><a href="sku-profitability.html">SKU profitability &rarr;</a><a href="retail-sell-through.html">Retail sell-through &rarr;</a><a href="inventory-weeks-of-supply.html">Inventory &amp; weeks of supply &rarr;</a><a href="forecast-accuracy.html">Forecast accuracy &amp; S&amp;OP &rarr;</a><a href="trade-spend-margin.html">Trade spend &amp; margin &rarr;</a><a href="cac-unit-economics.html">CAC &amp; unit economics &rarr;</a></div></section>
 </div>
 <footer><div class="wrap">© 2026 Adriana Smock · Sample built with invented data</div></footer>
 </body></html>

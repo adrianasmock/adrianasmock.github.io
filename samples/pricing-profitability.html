@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pricing & Profitability Dashboard · Power BI sample · Adriana Smock</title>
-<meta name="description" content="Did the price increase pay off, how much of the growth came from price vs. volume, and where is the brand priced against competitors? This report breaks sales growth into price, volume and mix, and measures how shoppers responded to a March 2026 price increase.">
+<meta name="description" content="Is the brand priced right against competitors, how much of the shelf price is it actually collecting, and what happened to volume after the March 2026 list-price increase? This report tracks average selling price, price realization, a competitor price index and velocity by SKU and retailer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>:root{--bg:#f7f8fa;--surface:#fff;--text:#16181d;--muted:#5b6270;--border:#e3e6eb;--accent:#007a7a;--accent-soft:#e3f4ee;--code:#0f1342;--code-text:#e8eaee}
@@ -37,71 +37,56 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;border-top:1px soli
 <header>
   <p class="eyebrow">Power BI sample · Revenue management · Price-volume-mix</p>
   <h1>Pricing & Profitability Dashboard</h1>
-  <p class="lead">Did the price increase pay off, how much of the growth came from price vs. volume, and where is the brand priced against competitors? This report breaks sales growth into price, volume and mix, and measures how shoppers responded to a March 2026 price increase.</p>
+  <p class="lead">Is the brand priced right against competitors, how much of the shelf price is it actually collecting, and what happened to volume after the March 2026 list-price increase? This report tracks average selling price, price realization, a competitor price index and velocity by SKU and retailer.</p>
   <span class="note">Saltbrush Snack Co. is a fictional brand. Every number on this page comes from an invented dataset, not from an employer or client.</span>
-  <figure><a href="../images/samples/pricing-profitability.png"><img src="../images/samples/pricing-profitability.png" alt="Pricing & Profitability Dashboard preview for the fictional brand Saltbrush Snack Co." width="2400" height="1350"></a>
-  <figcaption>Dashboard preview. Click to open full size.</figcaption></figure>
-  <div class="tags"><span class="tag">Power BI</span><span class="tag">DAX</span><span class="tag">Price-volume-mix</span><span class="tag">Price elasticity</span><span class="tag">Revenue management</span></div>
-  <div class="btns"><a class="btn primary" href="../demo/?p=price">Open this report in the live demo</a><a class="btn" href="../index.html#walkthrough">Watch the walkthrough</a></div>
+  <figure><a href="../images/samples/pricing-profitability.png"><img src="../images/samples/pricing-profitability.png" alt="Pricing and Profitability report in Power BI for the fictional brand Saltbrush Snack Co.: average selling price, price realization, price index, our prices vs. competitors by month and an SKU pricing scorecard" width="1920" height="1080"></a>
+  <figcaption>Overview page of the Power BI report. Click to open full size.</figcaption></figure>
+  <div class="tags"><span class="tag">Power BI</span><span class="tag">DAX</span><span class="tag">Price index</span><span class="tag">Price realization</span><span class="tag">Revenue management</span></div>
+  <div class="btns"><a class="btn primary" href="../demo/?p=price">Try the interactive web version</a><a class="btn" href="../index.html#walkthrough">Watch the walkthrough</a></div>
 </header>
 <section><div class="grid">
-  <div class="box"><h3>What the report answers</h3><ul><li>A price-volume-mix bridge from last year&#x27;s retail sales to this year&#x27;s</li><li>Volume response to the price increase, using an unchanged product line as the control</li><li>Price index vs. competitors by product line</li><li>Price realization, net price and contribution per unit by retailer</li></ul></div>
-  <div class="box"><h3>What the sample data shows</h3><p>Retail sales grew $766K: price added $99K and volume $668K. The March increase on Kettle Chips (+6%) and Popcorn (+5%) lifted contribution per unit from $0.56 to $0.67 and from $0.86 to $0.95, and base velocity barely moved (measured elasticity -0.7 and -0.5, using Tortilla Chips as the control). Tortilla Chips were not increased and now sit 7% below competitors, which is the next pricing opportunity.</p></div>
+  <div class="box"><h3>What the report answers</h3><ul><li><b>Overview:</b> average selling price, price realization, price index vs. competitors, units per store per week and share of units sold on promo, each against last year; our shelf and selling prices vs. competitors by month; price index by product line; an SKU pricing scorecard with contribution margin</li><li><b>Price Change:</b> velocity and price index before and after the March 2026 list-price increase, units per store per week by month and the price index vs. competitors by month</li><li><b>By Retailer:</b> price realization for every SKU at every retailer, the share of units sold on promo by retailer and a retailer summary</li></ul></div>
+  <div class="box"><h3>What the sample data shows</h3><p>In fiscal 2026 the average selling price was $4.23, up 2.5% on last year, and the brand collected 96.8% of its shelf price (flat). The price index of 96.9 means Saltbrush sells about 3% below competitor shelf prices overall: popcorn is slightly above them (100.9), kettle chips at 97.3 and tortilla chips the cheapest at 93.0. Units per store per week still grew 7.6% to 3.18, with 16.0% of units sold on promo.</p></div>
 </div></section>
 <section><h2>Data model</h2>
-  <p class="lead" style="font-size:16px">A star schema: one fact table with the numbers, and dimension tables for filtering. Relationships are one-to-many from each dimension to the fact table on its ID or key column.</p>
-  <table><tr><th>Table</th><th>Contents</th></tr><tr><td><code>fact_retail_sales</code></td><td>Week × retailer × SKU: units, dollars, stores selling, promo flag, average and list shelf price</td></tr><tr><td><code>fact_price_list</code></td><td>SKU list price history with effective dates</td></tr><tr><td><code>fact_competitor_price</code></td><td>Month × product line: average competitor shelf price</td></tr><tr><td><code>fact_sku_pnl</code></td><td>Month × customer × SKU P&amp;L, used for net price and contribution per unit</td></tr><tr><td><code>dim_week · dim_product · dim_retailer</code></td><td>Shared dimensions; competitor prices join on product line</td></tr></table>
+  <p class="lead" style="font-size:16px">A star schema: fact tables hold the numbers and dimension tables are used for filtering. Relationships are one-to-many from each dimension to the fact table on its ID or key column.</p>
+  <table><tr><th>Table</th><th>Contents</th></tr><tr><td><code>fact_retail_sales</code></td><td>Week × retailer × SKU scan data: units, dollars, stores selling, promo flag, shelf list price and the matching competitor price</td></tr><tr><td><code>fact_price_list</code></td><td>List price history by SKU, including the March 2026 increase</td></tr><tr><td><code>fact_competitor_price</code></td><td>Competitor shelf price by product line and month</td></tr><tr><td><code>fact_sku_pnl</code></td><td>Month × retailer × SKU P&amp;L used for net sales, contribution and margin</td></tr><tr><td><code>dim_product</code></td><td>SKU, product line, flavor and costs</td></tr><tr><td><code>dim_retailer</code></td><td>Retailer, channel and store count</td></tr><tr><td><code>dim_week / dim_month</code></td><td>Weeks and fiscal months (November–October)</td></tr></table>
 </section>
-<section><h2>Definitions &amp; caveats</h2><div class="box"><ul><li><b>Price-volume-mix</b> uses retail (shelf) dollars at SKU × retailer grain: price = Σ(P₁ − P₀)·Q₁, volume = (ΣQ₁ − ΣQ₀) × average P₀, and mix is the remainder. The three add up exactly to the change.</li><li><b>Elasticity</b> is a simple difference-in-differences on base (non-promo) velocity, 12 weeks before vs. after the increase, with Tortilla Chips as the control. It is a directional estimate, not a demand model.</li><li><b>Price index</b> compares the unit-weighted regular shelf price with the average competitor shelf price for the same months.</li><li><b>Net price per unit</b> is what the brand keeps after all trade spend, from the SKU P&amp;L (latest 12 complete months vs. the prior 12).</li></ul><p style="margin-top:10px">This is a portfolio sample built on invented data. Before using measures like these in production, I validate them against source totals and agree the definitions with the business.</p></div></section>
-<section><h2>Key DAX measures</h2><pre><code>Retail $ = SUM ( fact_retail_sales[Dollars] )
-Total Units = SUM ( fact_retail_sales[Units] )
--- Retail $ YA and Units YA (on [Total Units]) shift the fiscal week window back 52 weeks (see the sell-through sample)
+<section><h2>Definitions &amp; caveats</h2><div class="box"><ul><li><b>Average selling price</b> = retail sales ÷ units. <b>Shelf value</b> = units × shelf list price.</li><li><b>Price realization</b> = retail sales ÷ shelf value: how much of the shelf price shoppers actually paid after promotions and markdowns.</li><li><b>Price index</b> = our shelf value ÷ the same units at competitor prices × 100. Under 100 means cheaper than competitors. It is weighted by our own unit mix.</li><li><b>Velocity</b> = units ÷ store-weeks selling (units per store per week).</li><li><b>Contribution margin %</b> comes from the SKU P&amp;L: (net sales − cost of goods − freight) ÷ net sales.</li><li>The price-change comparison uses March–October 2026 against March–October 2025. Fiscal year runs November–October.</li></ul><p style="margin-top:10px">This is a portfolio sample built on invented data. Before using measures like these in production, I validate them against source totals and agree the definitions with the business.</p></div></section>
+<section><h2>Key DAX measures</h2><pre><code>Shelf Value =
+SUMX ( fact_retail_sales, fact_retail_sales[Units] * fact_retail_sales[ShelfListPrice] )
 
-Avg Shelf Price = DIVIDE ( [Retail $], [Total Units] )
+Competitor Value =
+SUMX ( fact_retail_sales, fact_retail_sales[Units] * fact_retail_sales[Competitor Price] )
 
-Price Realization =
-DIVIDE ( [Retail $], SUMX ( fact_retail_sales, fact_retail_sales[Units] * fact_retail_sales[ShelfListPrice] ) )
+Avg Selling Price =
+DIVIDE ( [Retail Sales], [Units Sold] )
 
--- Price-volume-mix, calculated at SKU x retailer grain
-Avg Price YA = DIVIDE ( [Retail $ YA], [Units YA] )
+Price Realization % =
+DIVIDE ( [Retail Sales], [Shelf Value] )
 
-Price Effect =
-SUMX (
-    CROSSJOIN ( VALUES ( dim_product[SKU] ), VALUES ( dim_retailer[RetailerID] ) ),
-    VAR P0 = [Avg Price YA]
-    RETURN IF ( ISBLANK ( P0 ), 0, [Retail $] - P0 * [Total Units] )
-)
-
-Volume Effect = ( [Total Units] - [Units YA] ) * [Avg Price YA]
-
-Mix Effect =
-SUMX (
-    CROSSJOIN ( VALUES ( dim_product[SKU] ), VALUES ( dim_retailer[RetailerID] ) ),
-    [Avg Price YA] * [Total Units]
-) - [Total Units] * [Avg Price YA]
-
--- Regular (list) shelf price vs. the average competitor shelf price; 100 = parity
 Price Index =
-DIVIDE (
-    DIVIDE ( SUMX ( fact_retail_sales, fact_retail_sales[Units] * fact_retail_sales[ShelfListPrice] ), [Total Units] ),
-    AVERAGE ( fact_competitor_price[CompetitorShelfPrice] )
-) * 100
+DIVIDE ( [Shelf Value], [Competitor Value] ) * 100
 
--- Velocity without promotion weeks, used to read the price response
-Base Velocity =
-CALCULATE ( DIVIDE ( [Total Units], SUM ( fact_retail_sales[StoresSelling] ) ), fact_retail_sales[PromoFlag] = 0 )
+Store Weeks =
+SUM ( fact_retail_sales[StoresSelling] )
 
-Net Price per Unit =
-DIVIDE (
-    SUM ( fact_sku_pnl[GrossSales] ) - SUM ( fact_sku_pnl[OffInvoice] ) - SUM ( fact_sku_pnl[ScanDown] )
-        - SUM ( fact_sku_pnl[Slotting] ) - SUM ( fact_sku_pnl[Spoilage] ),
-    SUM ( fact_sku_pnl[Units] )
-)</code></pre></section>
+Velocity =
+DIVIDE ( [Units Sold], [Store Weeks] )
+
+Promo Units % =
+DIVIDE ( CALCULATE ( [Units Sold], fact_retail_sales[PromoFlag] = 1 ), [Units Sold] )
+
+Contribution Margin % =
+DIVIDE ( [Contribution], [Net Sales] )
+
+Velocity Change After Increase =
+DIVIDE ( [Velocity Mar-Oct 2026], [Velocity Mar-Oct 2025] ) - 1</code></pre></section>
 <section><h2>Sample data</h2>
   <p>Download the CSV files to rebuild this report: <a href="data/fact_retail_sales.csv">fact_retail_sales.csv</a> · <a href="data/fact_price_list.csv">fact_price_list.csv</a> · <a href="data/fact_competitor_price.csv">fact_competitor_price.csv</a> · <a href="data/fact_sku_pnl.csv">fact_sku_pnl.csv</a> · <a href="data/dim_product.csv">dim_product.csv</a> · <a href="data/dim_retailer.csv">dim_retailer.csv</a> · <a href="data/dim_week.csv">dim_week.csv</a>, or get <a href="data/saltbrush-sample-data.zip">all sample files (.zip)</a>.</p>
   <div class="btns"><a class="btn primary" href="https://synesisanalytics.com/consultation">Want this for your brand? Book a consultation</a><a class="btn" href="../index.html#samples">All samples</a></div>
 </section>
-<section><h2>More samples</h2><div class="more"><a href="retail-sell-through.html">Retail sell-through &rarr;</a><a href="inventory-weeks-of-supply.html">Inventory &amp; weeks of supply &rarr;</a><a href="forecast-accuracy.html">Forecast accuracy &amp; S&amp;OP &rarr;</a><a href="trade-spend-margin.html">Trade spend &amp; margin &rarr;</a><a href="sku-profitability.html">SKU profitability &rarr;</a><a href="promotion-analysis.html">Promotion analysis &rarr;</a></div></section>
+<section><h2>More samples</h2><div class="more"><a href="promotion-analysis.html">Promotion analysis &rarr;</a><a href="sku-profitability.html">SKU profitability &rarr;</a><a href="retail-sell-through.html">Retail sell-through &rarr;</a><a href="inventory-weeks-of-supply.html">Inventory &amp; weeks of supply &rarr;</a><a href="forecast-accuracy.html">Forecast accuracy &amp; S&amp;OP &rarr;</a><a href="trade-spend-margin.html">Trade spend &amp; margin &rarr;</a><a href="cac-unit-economics.html">CAC &amp; unit economics &rarr;</a></div></section>
 </div>
 <footer><div class="wrap">© 2026 Adriana Smock · Sample built with invented data</div></footer>
 </body></html>

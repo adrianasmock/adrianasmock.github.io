@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SKU Profitability Model · Power BI sample · Adriana Smock</title>
-<meta name="description" content="Which SKUs actually make money once trade, COGS and freight are paid, and what should the brand do with each one? This model builds a P&amp;L for every SKU and customer, then places each SKU on a velocity vs. margin quadrant.">
+<meta name="description" content="Which SKUs actually make money once trade spend, cost of goods and freight are paid? This model builds a P&amp;amp;L for every SKU and retailer, from gross sales down to contribution, and compares each SKU’s margin with the rest of the range.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>:root{--bg:#f7f8fa;--surface:#fff;--text:#16181d;--muted:#5b6270;--border:#e3e6eb;--accent:#007a7a;--accent-soft:#e3f4ee;--code:#0f1342;--code-text:#e8eaee}
@@ -37,65 +37,53 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;border-top:1px soli
 <header>
   <p class="eyebrow">Power BI sample · Finance · Contribution margin</p>
   <h1>SKU Profitability Model</h1>
-  <p class="lead">Which SKUs actually make money once trade, COGS and freight are paid, and what should the brand do with each one? This model builds a P&amp;L for every SKU and customer, then places each SKU on a velocity vs. margin quadrant.</p>
+  <p class="lead">Which SKUs actually make money once trade spend, cost of goods and freight are paid? This model builds a P&amp;L for every SKU and retailer, from gross sales down to contribution, and compares each SKU’s margin with the rest of the range.</p>
   <span class="note">Saltbrush Snack Co. is a fictional brand. Every number on this page comes from an invented dataset, not from an employer or client.</span>
-  <figure><a href="../images/samples/sku-profitability.png"><img src="../images/samples/sku-profitability.png" alt="SKU Profitability Model preview for the fictional brand Saltbrush Snack Co." width="2400" height="1350"></a>
-  <figcaption>Dashboard preview. Click to open full size.</figcaption></figure>
-  <div class="tags"><span class="tag">Power BI</span><span class="tag">DAX</span><span class="tag">Contribution margin</span><span class="tag">Pareto</span><span class="tag">SKU rationalization</span></div>
-  <div class="btns"><a class="btn primary" href="../demo/?p=sku">Open this report in the live demo</a><a class="btn" href="../index.html#walkthrough">Watch the walkthrough</a></div>
+  <figure><a href="../images/samples/sku-profitability.png"><img src="../images/samples/sku-profitability.png" alt="SKU Profitability report in Power BI for the fictional brand Saltbrush Snack Co.: net sales, contribution, contribution margin by month, by product line and by SKU, and an SKU scorecard" width="1920" height="1080"></a>
+  <figcaption>Overview page of the Power BI report. Click to open full size.</figcaption></figure>
+  <div class="tags"><span class="tag">Power BI</span><span class="tag">DAX</span><span class="tag">Contribution margin</span><span class="tag">SKU P&amp;L</span><span class="tag">Unit economics</span></div>
+  <div class="btns"><a class="btn primary" href="../demo/?p=sku">Try the interactive web version</a><a class="btn" href="../index.html#walkthrough">Watch the walkthrough</a></div>
 </header>
 <section><div class="grid">
-  <div class="box"><h3>What the report answers</h3><ul><li>Net sales, contribution margin $ and % by SKU</li><li>A profit quadrant: velocity vs. contribution margin %, sized by net sales</li><li>A Pareto view of which SKUs earn most of the contribution</li><li>Unit economics by product line: COGS, freight, trade and contribution per unit</li></ul></div>
-  <div class="box"><h3>What the sample data shows</h3><p>Contribution margin is $664K, or 31.2% of net sales. Popcorn Sea Salt earns the most ($105K at 40.9%). Kettle Chips Jalapeño is the fourth-fastest seller but has the lowest margin (21.8%), so price or seasoning cost is the lever, not distribution. Two SKUs sit below 25% contribution margin.</p></div>
+  <div class="box"><h3>What the report answers</h3><ul><li><b>Overview:</b> net sales, units, contribution, contribution margin and contribution per unit, each against last year; contribution by month and by product line; contribution margin by SKU; an SKU scorecard</li><li><b>SKU Detail:</b> an SKU P&amp;L, where each unit’s revenue goes (from list price to contribution) and net sales vs. contribution margin for every SKU</li><li><b>By Retailer:</b> contribution margin for every SKU at every retailer, contribution and margin by retailer and a retailer summary</li></ul></div>
+  <div class="box"><h3>What the sample data shows</h3><p>In fiscal 2026 net sales grew 37.5% to $2.13M while contribution grew faster, up 48.1% to $664K, lifting contribution margin 2.2 points to 31.2% ($0.76 per unit). Popcorn brings in the largest share of contribution (37%). Margins run from 41.2% on Popcorn Butter to 21.8% on Kettle Chips Jalapeño: Popcorn Sea Salt is the biggest earner ($105K at 40.9%), while Kettle Chips Jalapeño sells $218K but keeps only 21.8% of it.</p></div>
 </div></section>
 <section><h2>Data model</h2>
-  <p class="lead" style="font-size:16px">A star schema: one fact table with the numbers, and dimension tables for filtering. Relationships are one-to-many from each dimension to the fact table on its ID or key column.</p>
-  <table><tr><th>Table</th><th>Contents</th></tr><tr><td><code>fact_sku_pnl</code></td><td>Month × customer × SKU: units, gross sales, off-invoice, scan-downs, slotting and spoilage (allocated by gross sales share), COGS, freight</td></tr><tr><td><code>fact_retail_sales</code></td><td>Week × retailer × SKU scan data, used for velocity</td></tr><tr><td><code>dim_product</code></td><td>SKU, product, product line, unit cost, freight per unit</td></tr><tr><td><code>dim_retailer</code></td><td>Customer, channel, total stores</td></tr></table>
+  <p class="lead" style="font-size:16px">A star schema: fact tables hold the numbers and dimension tables are used for filtering. Relationships are one-to-many from each dimension to the fact table on its ID or key column.</p>
+  <table><tr><th>Table</th><th>Contents</th></tr><tr><td><code>fact_sku_pnl</code></td><td>Month × retailer × SKU: units, gross sales, off-invoice, scan-downs, slotting, spoilage, cost of goods and freight</td></tr><tr><td><code>dim_product</code></td><td>SKU, product line, flavor, list price, unit cost and freight per unit</td></tr><tr><td><code>dim_retailer</code></td><td>Retailer, channel and store count</td></tr><tr><td><code>dim_month</code></td><td>Fiscal months (November–October) for the year-over-year comparisons</td></tr><tr><td><code>Unit Step</code></td><td>A small helper table that orders the steps of the per-unit revenue bridge</td></tr></table>
 </section>
-<section><h2>Definitions &amp; caveats</h2><div class="box"><ul><li><b>Contribution margin</b> = net sales − COGS − freight. Slotting and spoilage are allocated to SKUs by their share of each customer's gross sales that month.</li><li>The P&amp;L covers the latest 12 complete months (Nov 2025 – Oct 2026); velocity uses the latest 52 weeks of scan data, so the two periods line up closely but not exactly.</li><li>Quadrant lines are the medians of the SKUs in the filter, so a SKU's suggested action can change when filters change.</li></ul><p style="margin-top:10px">This is a portfolio sample built on invented data. Before using measures like these in production, I validate them against source totals and agree the definitions with the business.</p></div></section>
-<section><h2>Key DAX measures</h2><pre><code>Gross Sales = SUM ( fact_sku_pnl[GrossSales] )
+<section><h2>Definitions &amp; caveats</h2><div class="box"><ul><li><b>Trade spend</b> = off-invoice + scan-downs + slotting + spoilage. <b>Net sales</b> = gross sales − trade spend.</li><li><b>Gross profit</b> = net sales − cost of goods. <b>Contribution</b> = gross profit − freight.</li><li><b>Contribution margin %</b> = contribution ÷ net sales. <b>Contribution per unit</b> = contribution ÷ units.</li><li>Fiscal year runs November–October and “vs PY” compares the same fiscal months a year earlier. The data starts mid-November 2024, so the prior-year November is a partial month.</li><li>Fixed costs (warehouse, overhead, salaries) are not allocated, so contribution is what each SKU adds before them.</li></ul><p style="margin-top:10px">This is a portfolio sample built on invented data. Before using measures like these in production, I validate them against source totals and agree the definitions with the business.</p></div></section>
+<section><h2>Key DAX measures</h2><pre><code>Trade Spend =
+[Off-Invoice $] + [Scan-Down $] + [Slotting $] + [Spoilage $]
 
-Trade Spend =
-SUM ( fact_sku_pnl[OffInvoice] ) + SUM ( fact_sku_pnl[ScanDown] )
-    + SUM ( fact_sku_pnl[Slotting] ) + SUM ( fact_sku_pnl[Spoilage] )
+Net Sales =
+[Gross Sales] - [Trade Spend]
 
-Net Sales = [Gross Sales] - [Trade Spend]
+Gross Profit =
+[Net Sales] - [COGS $]
 
-Contribution Margin =
-[Net Sales] - SUM ( fact_sku_pnl[COGS] ) - SUM ( fact_sku_pnl[Freight] )
+Contribution =
+[Gross Profit] - [Freight $]
 
-CM % = DIVIDE ( [Contribution Margin], [Net Sales] )
+Contribution Margin % =
+DIVIDE ( [Contribution], [Net Sales] )
 
-CM per Unit = DIVIDE ( [Contribution Margin], SUM ( fact_sku_pnl[Units] ) )
+Contribution per Unit =
+DIVIDE ( [Contribution], [Units Sold] )
 
--- Units per store selling, per SKU, per week (latest 52 weeks of scan data)
-Velocity =
-DIVIDE ( SUM ( fact_retail_sales[Units] ), SUM ( fact_retail_sales[StoresSelling] ) )
+CM % All SKUs =
+CALCULATE ( [Contribution Margin %], REMOVEFILTERS ( dim_product ) )
 
--- Quadrant split at the median SKU, so the action updates with any filter
-SKU Action =
-VAR Vel   = [Velocity]
-VAR CM    = [CM %]
-VAR VelMd = MEDIANX ( ALLSELECTED ( dim_product[SKU] ), [Velocity] )
-VAR CMMd  = MEDIANX ( ALLSELECTED ( dim_product[SKU] ), [CM %] )
-RETURN
-    SWITCH ( TRUE (),
-        Vel &gt;= VelMd &amp;&amp; CM &gt;= CMMd, &quot;Grow&quot;,
-        Vel &gt;= VelMd, &quot;Fix price / cost&quot;,
-        CM &gt;= CMMd, &quot;Build distribution&quot;,
-        &quot;Review&quot; )
+Net Sales PY =
+VAR fy = MAX ( dim_month[Fiscal Year No] ) RETURN CALCULATE ( [Net Sales], REMOVEFILTERS ( dim_month ), dim_month[Fiscal Year No] = fy - 1, TREATAS ( VALUES ( dim_month[Fiscal Month No] ), dim_month[Fiscal Month No] ) )
 
--- Pareto: share of total contribution from this SKU and every SKU that earns more
-Cumulative CM % =
-VAR ThisCM = [Contribution Margin]
-VAR SKUs = ADDCOLUMNS ( ALLSELECTED ( dim_product[SKU] ), &quot;@cm&quot;, [Contribution Margin] )
-RETURN
-    DIVIDE ( SUMX ( FILTER ( SKUs, [@cm] &gt;= ThisCM ), [@cm] ), SUMX ( SKUs, [@cm] ) )</code></pre></section>
+Net Sales % Chg PY =
+DIVIDE ( [Net Sales] - [Net Sales PY], [Net Sales PY] )</code></pre></section>
 <section><h2>Sample data</h2>
-  <p>Download the CSV files to rebuild this report: <a href="data/fact_sku_pnl.csv">fact_sku_pnl.csv</a> · <a href="data/fact_retail_sales.csv">fact_retail_sales.csv</a> · <a href="data/dim_product.csv">dim_product.csv</a> · <a href="data/dim_retailer.csv">dim_retailer.csv</a>, or get <a href="data/saltbrush-sample-data.zip">all sample files (.zip)</a>.</p>
+  <p>Download the CSV files to rebuild this report: <a href="data/fact_sku_pnl.csv">fact_sku_pnl.csv</a> · <a href="data/dim_product.csv">dim_product.csv</a> · <a href="data/dim_retailer.csv">dim_retailer.csv</a>, or get <a href="data/saltbrush-sample-data.zip">all sample files (.zip)</a>.</p>
   <div class="btns"><a class="btn primary" href="https://synesisanalytics.com/consultation">Want this for your brand? Book a consultation</a><a class="btn" href="../index.html#samples">All samples</a></div>
 </section>
-<section><h2>More samples</h2><div class="more"><a href="retail-sell-through.html">Retail sell-through &rarr;</a><a href="inventory-weeks-of-supply.html">Inventory &amp; weeks of supply &rarr;</a><a href="forecast-accuracy.html">Forecast accuracy &amp; S&amp;OP &rarr;</a><a href="trade-spend-margin.html">Trade spend &amp; margin &rarr;</a><a href="pricing-profitability.html">Pricing &amp; profitability &rarr;</a><a href="promotion-analysis.html">Promotion analysis &rarr;</a></div></section>
+<section><h2>More samples</h2><div class="more"><a href="promotion-analysis.html">Promotion analysis &rarr;</a><a href="pricing-profitability.html">Pricing &amp; profitability &rarr;</a><a href="retail-sell-through.html">Retail sell-through &rarr;</a><a href="inventory-weeks-of-supply.html">Inventory &amp; weeks of supply &rarr;</a><a href="forecast-accuracy.html">Forecast accuracy &amp; S&amp;OP &rarr;</a><a href="trade-spend-margin.html">Trade spend &amp; margin &rarr;</a><a href="cac-unit-economics.html">CAC &amp; unit economics &rarr;</a></div></section>
 </div>
 <footer><div class="wrap">© 2026 Adriana Smock · Sample built with invented data</div></footer>
 </body></html>

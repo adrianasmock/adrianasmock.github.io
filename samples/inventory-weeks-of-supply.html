@@ -39,68 +39,54 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;border-top:1px soli
   <h1>Inventory & Weeks of Supply Dashboard</h1>
   <p class="lead">Which products are about to run out, which are sitting too long, and what should the planner do this week? This report tracks on-hand inventory against demand at three distribution centers.</p>
   <span class="note">Saltbrush Snack Co. is a fictional brand. Every number on this page comes from an invented dataset, not from an employer or client.</span>
-  <figure><a href="../images/samples/inventory-weeks-of-supply.png"><img src="../images/samples/inventory-weeks-of-supply.png" alt="Inventory & Weeks of Supply Dashboard preview for the fictional brand Saltbrush Snack Co." width="2400" height="1350"></a>
-  <figcaption>Dashboard preview. Click to open full size.</figcaption></figure>
+  <figure><a href="../images/samples/inventory-weeks-of-supply.png"><img src="../images/samples/inventory-weeks-of-supply.png" alt="Inventory and Weeks of Supply report in Power BI for the fictional brand Saltbrush Snack Co.: inventory dollars, weeks of supply, stockout risk and best-by exposure, weekly on-hand trend, weeks of supply by DC and positions outside 2 to 8 weeks" width="1920" height="1080"></a>
+  <figcaption>Overview page of the Power BI report. Click to open full size.</figcaption></figure>
   <div class="tags"><span class="tag">Power BI</span><span class="tag">DAX</span><span class="tag">Snapshot measures</span><span class="tag">Inventory planning</span><span class="tag">Conditional formatting</span></div>
-  <div class="btns"><a class="btn primary" href="../demo/?p=inv">Open this report in the live demo</a><a class="btn" href="../index.html#walkthrough">Watch the walkthrough</a></div>
+  <div class="btns"><a class="btn primary" href="../demo/?p=inv">Try the interactive web version</a><a class="btn" href="../index.html#walkthrough">Watch the walkthrough</a></div>
 </header>
 <section><div class="grid">
-  <div class="box"><h3>What the report answers</h3><ul><li>Inventory on hand at cost and network weeks of supply</li><li>A heat map of weeks of supply by product and DC</li><li>Stockout-risk (&lt; 2 weeks) and overstock (&gt; 8 weeks) positions</li><li>Inventory with a best-by date in the next 60 days, plus an action list</li></ul></div>
-  <div class="box"><h3>What the sample data shows</h3><p>The network sits at 4.7 weeks of supply, inside the 3–6 week target, but that average hides 6 positions at stockout risk, including 3 tortilla chip items in Salt Lake City, and 6 overstocked positions, led by Kettle Chips Jalapeño in Denver (15.3 weeks). The action list turns those into transfers, expedited POs or paused orders.</p></div>
+  <div class="box"><h3>What the report answers</h3><ul><li><b>Overview:</b> inventory at cost, weeks of supply, stockout and overstock positions and inventory with a best-by date within 60 days, each against 4 weeks ago; on-hand units and weeks of supply by week; weeks of supply by DC; inventory by DC; highlights; every position outside 2–8 weeks</li><li><b>DC &amp; Item Health:</b> weeks of supply for every item at every DC and positions by stock status and DC</li><li><b>Freshness:</b> inventory at cost by days to best-by of the oldest lot, days to best-by by item and DC, and an oldest-lots-first list</li></ul></div>
+  <div class="box"><h3>What the sample data shows</h3><p>For the week ending November 14, 2026 the three DCs hold $139.9K of inventory at cost (down 14.3% from four weeks earlier) and 4.7 weeks of supply (−0.7). Salt Lake City runs leanest at 4.0 weeks and Denver heaviest at 6.0. Six item-DC positions are at stockout risk, led by Tortilla Chips Chipotle at Salt Lake City with 0.4 weeks, and six are overstocked. $21.5K (15.3% of inventory) has a best-by date within 60 days.</p></div>
 </div></section>
 <section><h2>Data model</h2>
-  <p class="lead" style="font-size:16px">A star schema: one fact table with the numbers, and dimension tables for filtering. Relationships are one-to-many from each dimension to the fact table on its ID or key column.</p>
-  <table><tr><th>Table</th><th>Contents</th></tr><tr><td><code>fact_dc_inventory</code></td><td>Week × DC × SKU: on hand, shipped, 4-week average demand, oldest lot best-by date</td></tr><tr><td><code>dim_week</code></td><td>Week ending, year, month, fiscal week</td></tr><tr><td><code>dim_product</code></td><td>SKU, product, product line, unit cost</td></tr><tr><td><code>dim_dc</code></td><td>Distribution center and city</td></tr></table>
+  <p class="lead" style="font-size:16px">A star schema: fact tables hold the numbers and dimension tables are used for filtering. Relationships are one-to-many from each dimension to the fact table on its ID or key column.</p>
+  <table><tr><th>Table</th><th>Contents</th></tr><tr><td><code>fact_dc_inventory</code></td><td>Week × DC × SKU snapshot: on-hand units, units shipped, trailing 4-week average demand and the oldest lot’s best-by date, with calculated columns for days to best-by and the best-by window</td></tr><tr><td><code>dim_week</code></td><td>Week ending and fiscal week</td></tr><tr><td><code>dim_product</code></td><td>SKU, product line, flavor and unit cost</td></tr><tr><td><code>dim_dc</code></td><td>Distribution center</td></tr></table>
 </section>
-<section><h2>Definitions &amp; caveats</h2><div class="box"><ul><li>Inventory is a <b>snapshot</b>: every measure uses the latest week in the filter and is never summed across weeks.</li><li><b>Weeks of supply</b> = on hand ÷ trailing 4-week average shipments at DC × SKU level. The network figure divides totals, so larger positions weigh more than small ones.</li><li>The 2-week and 8-week thresholds are planning assumptions that would be agreed with the client.</li><li>Best-by risk uses the oldest lot in each position, so it is a conservative flag.</li></ul><p style="margin-top:10px">This is a portfolio sample built on invented data. Before using measures like these in production, I validate them against source totals and agree the definitions with the business.</p></div></section>
-<section><h2>Key DAX measures</h2><pre><code>-- Inventory is a snapshot, so every measure looks at the latest week in context
-On Hand Units =
-VAR LastWk = MAX ( dim_week[WeekEnding] )
-RETURN CALCULATE ( SUM ( fact_dc_inventory[OnHandUnits] ), dim_week[WeekEnding] = LastWk )
+<section><h2>Definitions &amp; caveats</h2><div class="box"><ul><li><b>Weeks of supply</b> = on-hand units ÷ average weekly demand (trailing 4 weeks of shipments).</li><li>A <b>position</b> is one item at one DC. <b>Stockout risk</b> = under 2 weeks of supply; <b>overstock</b> = over 8 weeks.</li><li>Inventory is a snapshot, so the measures use the last week in the selection rather than summing weeks. “vs 4 weeks ago” compares with the snapshot 28 days earlier.</li><li><b>Inventory $</b> = on-hand units × unit cost. <b>Best-by ≤ 60 days</b> uses the oldest lot on hand, so it is a conservative view of freshness risk.</li></ul><p style="margin-top:10px">This is a portfolio sample built on invented data. Before using measures like these in production, I validate them against source totals and agree the definitions with the business.</p></div></section>
+<section><h2>Key DAX measures</h2><pre><code>On Hand Units =
+VAR LastWk = MAX ( dim_week[WeekEnding] ) RETURN CALCULATE ( SUM ( fact_dc_inventory[OnHandUnits] ), dim_week[WeekEnding] = LastWk )
 
 Avg Weekly Demand =
-VAR LastWk = MAX ( dim_week[WeekEnding] )
-RETURN CALCULATE ( SUM ( fact_dc_inventory[AvgWeeklyDemand] ), dim_week[WeekEnding] = LastWk )
+-- trailing 4-week average shipments VAR LastWk = MAX ( dim_week[WeekEnding] ) RETURN CALCULATE ( SUM ( fact_dc_inventory[AvgWeeklyDemand] ), dim_week[WeekEnding] = LastWk )
 
-Weeks of Supply = DIVIDE ( [On Hand Units], [Avg Weekly Demand] )
-
-Inventory $ at Cost =
-VAR LastWk = MAX ( dim_week[WeekEnding] )
-RETURN
-    SUMX (
-        FILTER ( fact_dc_inventory, fact_dc_inventory[WeekEnding] = LastWk ),
-        fact_dc_inventory[OnHandUnits] * RELATED ( dim_product[UnitCost] )
-    )
+Weeks of Supply =
+DIVIDE ( [On Hand Units], [Avg Weekly Demand] )
 
 Stock Status =
-SWITCH ( TRUE (),
-    ISBLANK ( [Weeks of Supply] ), BLANK (),
-    [Weeks of Supply] &lt; 2, &quot;Stockout risk&quot;,
-    [Weeks of Supply] &gt; 8, &quot;Overstock&quot;,
-    &quot;Healthy&quot; )
+SWITCH ( TRUE (), ISBLANK ( [Weeks of Supply] ), BLANK (), [Weeks of Supply] &lt; 2, "Stockout risk", [Weeks of Supply] &gt; 8, "Overstock", "Healthy" )
 
 Stockout Risk Positions =
-COUNTROWS (
-    FILTER (
-        CROSSJOIN ( VALUES ( dim_product[SKU] ), VALUES ( dim_dc[DCID] ) ),
-        NOT ISBLANK ( [Weeks of Supply] ) &amp;&amp; [Weeks of Supply] &lt; 2
-    )
-)
+COUNTROWS ( FILTER ( CROSSJOIN ( VALUES ( dim_product[SKU] ), VALUES ( dim_dc[DCID] ) ), NOT ISBLANK ( [Weeks of Supply] ) &amp;&amp; [Weeks of Supply] &lt; 2 ) ) + 0
+
+Overstock Positions =
+COUNTROWS ( FILTER ( CROSSJOIN ( VALUES ( dim_product[SKU] ), VALUES ( dim_dc[DCID] ) ), NOT ISBLANK ( [Weeks of Supply] ) &amp;&amp; [Weeks of Supply] &gt; 8 ) ) + 0
+
+Inventory $ at Cost =
+VAR LastWk = MAX ( dim_week[WeekEnding] ) RETURN SUMX ( FILTER ( fact_dc_inventory, fact_dc_inventory[WeekEnding] = LastWk ), fact_dc_inventory[OnHandUnits] * RELATED ( dim_product[UnitCost] ) )
+
+Inventory $ 4 Wks Ago =
+VAR LastWk = MAX ( dim_week[WeekEnding] ) VAR Prior = LastWk - 28 RETURN CALCULATE ( [Inventory $ at Cost], REMOVEFILTERS ( dim_week ), dim_week[WeekEnding] = Prior )
+
+Inventory $ % Chg 4 Wks =
+DIVIDE ( [Inventory $ at Cost] - [Inventory $ 4 Wks Ago], [Inventory $ 4 Wks Ago] )
 
 Best-By ≤ 60 Days $ =
-VAR LastWk = MAX ( dim_week[WeekEnding] )
-RETURN
-    SUMX (
-        FILTER ( fact_dc_inventory,
-            fact_dc_inventory[WeekEnding] = LastWk
-                &amp;&amp; fact_dc_inventory[OldestLotBestBy] &lt;= LastWk + 60 ),
-        fact_dc_inventory[OnHandUnits] * RELATED ( dim_product[UnitCost] )
-    )</code></pre></section>
+VAR LastWk = MAX ( dim_week[WeekEnding] ) RETURN SUMX ( FILTER ( fact_dc_inventory, fact_dc_inventory[WeekEnding] = LastWk &amp;&amp; fact_dc_inventory[OldestLotBestBy] &lt;= LastWk + 60 ), fact_dc_inventory[OnHandUnits] * RELATED ( dim_product[UnitCost] ) )</code></pre></section>
 <section><h2>Sample data</h2>
   <p>Download the CSV files to rebuild this report: <a href="data/fact_dc_inventory.csv">fact_dc_inventory.csv</a> · <a href="data/dim_week.csv">dim_week.csv</a> · <a href="data/dim_product.csv">dim_product.csv</a> · <a href="data/dim_dc.csv">dim_dc.csv</a>, or get <a href="data/saltbrush-sample-data.zip">all sample files (.zip)</a>.</p>
   <div class="btns"><a class="btn primary" href="https://synesisanalytics.com/consultation">Want this for your brand? Book a consultation</a><a class="btn" href="../index.html#samples">All samples</a></div>
 </section>
-<section><h2>More samples</h2><div class="more"><a href="retail-sell-through.html">Retail sell-through &rarr;</a><a href="forecast-accuracy.html">Forecast accuracy &amp; S&amp;OP &rarr;</a><a href="trade-spend-margin.html">Trade spend &amp; margin &rarr;</a><a href="sku-profitability.html">SKU profitability &rarr;</a><a href="pricing-profitability.html">Pricing &amp; profitability &rarr;</a><a href="promotion-analysis.html">Promotion analysis &rarr;</a></div></section>
+<section><h2>More samples</h2><div class="more"><a href="promotion-analysis.html">Promotion analysis &rarr;</a><a href="pricing-profitability.html">Pricing &amp; profitability &rarr;</a><a href="sku-profitability.html">SKU profitability &rarr;</a><a href="retail-sell-through.html">Retail sell-through &rarr;</a><a href="forecast-accuracy.html">Forecast accuracy &amp; S&amp;OP &rarr;</a><a href="trade-spend-margin.html">Trade spend &amp; margin &rarr;</a><a href="cac-unit-economics.html">CAC &amp; unit economics &rarr;</a></div></section>
 </div>
 <footer><div class="wrap">© 2026 Adriana Smock · Sample built with invented data</div></footer>
 </body></html>

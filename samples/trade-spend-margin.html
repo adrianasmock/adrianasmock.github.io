@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trade Spend & Margin Dashboard · Power BI sample · Adriana Smock</title>
-<meta name="description" content="Where does gross sales go before it becomes profit, which customers cost the most in trade, and do promotions pay for themselves? This report walks from gross to net to gross profit for each customer.">
+<meta name="description" content="Where does gross sales go before it becomes profit, which retailers cost the most in trade, and do promotions pay for themselves? This report walks from gross sales through each type of trade spend and cost of goods to gross profit, by retailer and month.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>:root{--bg:#f7f8fa;--surface:#fff;--text:#16181d;--muted:#5b6270;--border:#e3e6eb;--accent:#007a7a;--accent-soft:#e3f4ee;--code:#0f1342;--code-text:#e8eaee}
@@ -37,48 +37,53 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;border-top:1px soli
 <header>
   <p class="eyebrow">Power BI sample · Finance · Gross-to-net</p>
   <h1>Trade Spend & Margin Dashboard</h1>
-  <p class="lead">Where does gross sales go before it becomes profit, which customers cost the most in trade, and do promotions pay for themselves? This report walks from gross to net to gross profit for each customer.</p>
+  <p class="lead">Where does gross sales go before it becomes profit, which retailers cost the most in trade, and do promotions pay for themselves? This report walks from gross sales through each type of trade spend and cost of goods to gross profit, by retailer and month.</p>
   <span class="note">Saltbrush Snack Co. is a fictional brand. Every number on this page comes from an invented dataset, not from an employer or client.</span>
-  <figure><a href="../images/samples/trade-spend-margin.png"><img src="../images/samples/trade-spend-margin.png" alt="Trade Spend & Margin Dashboard preview for the fictional brand Saltbrush Snack Co." width="2400" height="1350"></a>
-  <figcaption>Dashboard preview. Click to open full size.</figcaption></figure>
-  <div class="tags"><span class="tag">Power BI</span><span class="tag">DAX</span><span class="tag">Gross-to-net</span><span class="tag">Trade promotion</span><span class="tag">Customer P&L</span></div>
-  <div class="btns"><a class="btn primary" href="../demo/?p=trade">Open this report in the live demo</a><a class="btn" href="../index.html#walkthrough">Watch the walkthrough</a></div>
+  <figure><a href="../images/samples/trade-spend-margin.png"><img src="../images/samples/trade-spend-margin.png" alt="Trade Spend and Margin report in Power BI for the fictional brand Saltbrush Snack Co.: gross sales, trade spend, net sales, gross margin, a gross-sales-to-gross-profit waterfall, trade spend mix and a retailer scorecard" width="1920" height="1080"></a>
+  <figcaption>Overview page of the Power BI report. Click to open full size.</figcaption></figure>
+  <div class="tags"><span class="tag">Power BI</span><span class="tag">DAX</span><span class="tag">Gross-to-net</span><span class="tag">Trade promotion</span><span class="tag">Customer P&amp;L</span></div>
+  <div class="btns"><a class="btn primary" href="../demo/?p=trade">Try the interactive web version</a><a class="btn" href="../index.html#walkthrough">Watch the walkthrough</a></div>
 </header>
 <section><div class="grid">
-  <div class="box"><h3>What the report answers</h3><ul><li>A gross-to-net waterfall: off-invoice, scan-downs, slotting, spoilage and COGS</li><li>Trade spend as a % of gross by customer, against the average</li><li>Gross margin % by customer</li><li>A customer P&amp;L with promotion ROI</li></ul></div>
-  <div class="box"><h3>What the sample data shows</h3><p>Trade spend is 10.5% of gross sales and gross margin is 40.1%. Corner Convenience and Mountain Market spend the most on trade, and their promotions lose money (−49% and −30% ROI), while Summit Grocery&#x27;s promotions return +25%. That points to moving promo dollars rather than cutting them.</p></div>
+  <div class="box"><h3>What the report answers</h3><ul><li><b>Overview:</b> gross sales, trade spend, net sales, gross margin and trade as a % of gross, each against last year; net sales by month; a waterfall from gross sales to gross profit; trade spend mix; a retailer scorecard with promo ROI</li><li><b>Retailers:</b> a P&amp;L for each retailer, trade spend as a % of gross sales and trade spend by retailer and type</li><li><b>Trade Spend:</b> trade spend by month and type, trade as a % of gross by month, and scan-down spend, incremental units and cost per incremental unit</li><li><b>Promotions:</b> promo ROI by month, by retailer and by retailer and month, and spend vs. payback by retailer</li></ul></div>
+  <div class="box"><h3>What the sample data shows</h3><p>In fiscal 2026 gross sales grew 36.7% to $2.38M and trade spend grew more slowly (+30.5%, $250.6K), so trade fell to 10.5% of gross and gross margin rose 2.0 points to 40.1% on $2.13M of net sales. Off-invoice allowances are 54% of trade ($135K), followed by scan-downs ($61K), slotting ($29K) and spoilage ($25K); after $1.27M of cost of goods, $852K of gross profit is left. Promotions return −14% overall: Summit Grocery (+25%), Club Warehouse (+9%) and Valley Fresh (+2%) earn back their scan-down spend, while Corner Convenience (−49%) and Mountain Market (−30%) lose the most.</p></div>
 </div></section>
 <section><h2>Data model</h2>
-  <p class="lead" style="font-size:16px">A star schema: one fact table with the numbers, and dimension tables for filtering. Relationships are one-to-many from each dimension to the fact table on its ID or key column.</p>
-  <table><tr><th>Table</th><th>Contents</th></tr><tr><td><code>fact_trade_pnl</code></td><td>Month × customer: units, gross sales, off-invoice, scan-down spend, slotting, spoilage, COGS, incremental promo units</td></tr><tr><td><code>dim_retailer</code></td><td>Customer, channel, total stores</td></tr></table>
+  <p class="lead" style="font-size:16px">A star schema: fact tables hold the numbers and dimension tables are used for filtering. Relationships are one-to-many from each dimension to the fact table on its ID or key column.</p>
+  <table><tr><th>Table</th><th>Contents</th></tr><tr><td><code>fact_trade_pnl</code></td><td>Month × retailer: units, gross sales, off-invoice, scan-down spend, slotting, spoilage, cost of goods and incremental promo units</td></tr><tr><td><code>dim_retailer</code></td><td>Retailer, channel and store count</td></tr><tr><td><code>dim_month</code></td><td>Fiscal months (November–October) for the year-over-year comparisons</td></tr><tr><td><code>P&amp;amp;L Step / Trade Type</code></td><td>Small helper tables that order the waterfall steps and the trade spend types</td></tr></table>
 </section>
-<section><h2>Definitions &amp; caveats</h2><div class="box"><ul><li>Period: latest 12 complete months (Nov 2025 – Oct 2026).</li><li>Gross sales are invoiced at wholesale (62% of shelf price in this sample). Scan-downs are the brand-funded share of shelf discounts.</li><li>Gross margin here is after trade and COGS, before freight. Freight is included in the SKU profitability model.</li><li>Incremental promo units come with the dataset. In production they would be estimated from a base-velocity model, so promo ROI should be read as an estimate.</li></ul><p style="margin-top:10px">This is a portfolio sample built on invented data. Before using measures like these in production, I validate them against source totals and agree the definitions with the business.</p></div></section>
-<section><h2>Key DAX measures</h2><pre><code>Gross Sales = SUM ( fact_trade_pnl[GrossSales] )
+<section><h2>Definitions &amp; caveats</h2><div class="box"><ul><li><b>Trade spend</b> = off-invoice + scan-downs + slotting + spoilage. <b>Net sales</b> = gross sales − trade spend.</li><li><b>Gross profit</b> = net sales − cost of goods. <b>Gross margin %</b> = gross profit ÷ net sales. <b>Trade % of gross</b> = trade spend ÷ gross sales.</li><li><b>Incremental promo gross profit</b> = incremental units × gross profit per unit before trade.</li><li><b>Promo ROI</b> = (incremental promo gross profit − scan-down spend) ÷ scan-down spend. Only scan-downs are treated as promotion spend; off-invoice, slotting and spoilage are not.</li><li>Fiscal year runs November–October and “vs PY” compares the same fiscal months a year earlier.</li></ul><p style="margin-top:10px">This is a portfolio sample built on invented data. Before using measures like these in production, I validate them against source totals and agree the definitions with the business.</p></div></section>
+<section><h2>Key DAX measures</h2><pre><code>Gross Sales =
+SUM ( fact_trade_pnl[GrossSales] )
 
 Trade Spend =
-SUM ( fact_trade_pnl[OffInvoice] ) + SUM ( fact_trade_pnl[ScanDownSpend] )
-    + SUM ( fact_trade_pnl[Slotting] ) + SUM ( fact_trade_pnl[Spoilage] )
+SUM ( fact_trade_pnl[OffInvoice] ) + SUM ( fact_trade_pnl[ScanDownSpend] ) + SUM ( fact_trade_pnl[Slotting] ) + SUM ( fact_trade_pnl[Spoilage] )
 
-Net Sales     = [Gross Sales] - [Trade Spend]
-Gross Profit  = [Net Sales] - SUM ( fact_trade_pnl[COGS] )
-Gross Margin %  = DIVIDE ( [Gross Profit], [Net Sales] )
-Trade % of Gross = DIVIDE ( [Trade Spend], [Gross Sales] )
+Net Sales =
+[Gross Sales] - [Trade Spend]
 
--- Gross profit per unit before trade, applied to the extra units a promotion sold
+Total COGS =
+SUM ( fact_trade_pnl[COGS] )
+
+Gross Profit =
+[Net Sales] - [Total COGS]
+
+Gross Margin % =
+DIVIDE ( [Gross Profit], [Net Sales] )
+
+Trade % of Gross =
+DIVIDE ( [Trade Spend], [Gross Sales] )
+
 Incremental Promo GP =
-SUM ( fact_trade_pnl[IncrementalUnits] )
-    * DIVIDE ( [Gross Sales] - SUM ( fact_trade_pnl[COGS] ), SUM ( fact_trade_pnl[Units] ) )
+-- gross profit per unit before trade, applied to the extra units promotions sold SUM ( fact_trade_pnl[IncrementalUnits] ) * DIVIDE ( [Gross Sales] - [Total COGS], SUM ( fact_trade_pnl[Units] ) )
 
 Promo ROI =
-DIVIDE (
-    [Incremental Promo GP] - SUM ( fact_trade_pnl[ScanDownSpend] ),
-    SUM ( fact_trade_pnl[ScanDownSpend] )
-)</code></pre></section>
+DIVIDE ( [Incremental Promo GP] - SUM ( fact_trade_pnl[ScanDownSpend] ), SUM ( fact_trade_pnl[ScanDownSpend] ) )</code></pre></section>
 <section><h2>Sample data</h2>
   <p>Download the CSV files to rebuild this report: <a href="data/fact_trade_pnl.csv">fact_trade_pnl.csv</a> · <a href="data/dim_retailer.csv">dim_retailer.csv</a>, or get <a href="data/saltbrush-sample-data.zip">all sample files (.zip)</a>.</p>
   <div class="btns"><a class="btn primary" href="https://synesisanalytics.com/consultation">Want this for your brand? Book a consultation</a><a class="btn" href="../index.html#samples">All samples</a></div>
 </section>
-<section><h2>More samples</h2><div class="more"><a href="retail-sell-through.html">Retail sell-through &rarr;</a><a href="inventory-weeks-of-supply.html">Inventory &amp; weeks of supply &rarr;</a><a href="forecast-accuracy.html">Forecast accuracy &amp; S&amp;OP &rarr;</a><a href="sku-profitability.html">SKU profitability &rarr;</a><a href="pricing-profitability.html">Pricing &amp; profitability &rarr;</a><a href="promotion-analysis.html">Promotion analysis &rarr;</a></div></section>
+<section><h2>More samples</h2><div class="more"><a href="promotion-analysis.html">Promotion analysis &rarr;</a><a href="pricing-profitability.html">Pricing &amp; profitability &rarr;</a><a href="sku-profitability.html">SKU profitability &rarr;</a><a href="retail-sell-through.html">Retail sell-through &rarr;</a><a href="inventory-weeks-of-supply.html">Inventory &amp; weeks of supply &rarr;</a><a href="forecast-accuracy.html">Forecast accuracy &amp; S&amp;OP &rarr;</a><a href="cac-unit-economics.html">CAC &amp; unit economics &rarr;</a></div></section>
 </div>
 <footer><div class="wrap">© 2026 Adriana Smock · Sample built with invented data</div></footer>
 </body></html>

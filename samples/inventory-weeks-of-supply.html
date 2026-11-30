@@ -42,8 +42,14 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;border-top:1px soli
   <figure><a href="../images/samples/inventory-weeks-of-supply.png"><img src="../images/samples/inventory-weeks-of-supply.png" alt="Inventory and Weeks of Supply report in Power BI for the fictional brand Saltbrush Snack Co.: inventory dollars, weeks of supply, stockout risk and best-by exposure, weekly on-hand trend, weeks of supply by DC and positions outside 2 to 8 weeks" width="1920" height="1080"></a>
   <figcaption>Overview page of the Power BI report. Click to open full size.</figcaption></figure>
   <div class="tags"><span class="tag">Power BI</span><span class="tag">DAX</span><span class="tag">Snapshot measures</span><span class="tag">Inventory planning</span><span class="tag">Conditional formatting</span></div>
-  <div class="btns"><a class="btn primary" href="../demo/?p=inv">Try the interactive web version</a><a class="btn" href="../index.html#walkthrough">Watch the walkthrough</a></div>
+  <div class="btns"><a class="btn primary" href="../demo/?p=inv">Try the interactive web version</a><a class="btn" href="#walkthrough">Watch the report</a></div>
 </header>
+<section id="walkthrough"><h2>Watch the report</h2>
+  <video controls preload="none" playsinline poster="../media/reports/inventory-weeks-of-supply-poster.jpg" width="1476" height="864" aria-label="Screen recording of the Inventory &amp; Weeks of Supply Power BI report" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--border);display:block;background:#0f1342">
+    <source src="../media/reports/inventory-weeks-of-supply.mp4" type="video/mp4">
+  </video>
+  <p style="font-size:14px;color:var(--muted);margin-top:8px">A 61-second screen recording of the report in Power BI Desktop: moving between pages and using the slicers. No sound.</p>
+</section>
 <section><div class="grid">
   <div class="box"><h3>What the report answers</h3><ul><li><b>Overview:</b> inventory at cost, weeks of supply, stockout and overstock positions and inventory with a best-by date within 60 days, each against 4 weeks ago; on-hand units and weeks of supply by week; weeks of supply by DC; inventory by DC; highlights; every position outside 2–8 weeks</li><li><b>DC &amp; Item Health:</b> weeks of supply for every item at every DC and positions by stock status and DC</li><li><b>Freshness:</b> inventory at cost by days to best-by of the oldest lot, days to best-by by item and DC, and an oldest-lots-first list</li></ul></div>
   <div class="box"><h3>What the sample data shows</h3><p>For the week ending November 14, 2026 the three DCs hold $139.9K of inventory at cost (down 14.3% from four weeks earlier) and 4.7 weeks of supply (−0.7). Salt Lake City runs leanest at 4.0 weeks and Denver heaviest at 6.0. Six item-DC positions are at stockout risk, led by Tortilla Chips Chipotle at Salt Lake City with 0.4 weeks, and six are overstocked. $21.5K (15.3% of inventory) has a best-by date within 60 days.</p></div>

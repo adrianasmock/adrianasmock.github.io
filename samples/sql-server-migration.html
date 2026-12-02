@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power BI Excel-to-SQL Server Migration Plan · Technical sample · Adriana Smock</title>
+<meta name="description" content="A five-step plan for moving a Power BI report from Excel files to SQL Server: staging and cleanup in SQL, read-only access, repointed Power Query, validation to the cent, and scheduled refresh. Built on a fictional brand.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>:root{--bg:#f7f8fa;--surface:#fff;--text:#16181d;--muted:#5b6270;--border:#e3e6eb;--accent:#007a7a;--accent-soft:#e3f4ee;--code:#0f1342;--code-text:#e8eaee}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--surface:#171a21;--text:#e8eaee;--muted:#9aa2b1;--border:#272b35;--accent:#9ad5c2;--accent-soft:#15302f;--code:#0b0d12}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 Inter,system-ui,sans-serif}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:56px;gap:16px}nav .logo{font-weight:700;color:var(--text)}
+nav ul{list-style:none;display:flex;gap:20px;margin:0;padding:0;font-size:15px}nav ul a{color:var(--muted)}
+header{padding:56px 0 28px}.eyebrow{font-family:"JetBrains Mono",monospace;font-size:14px;color:var(--accent);margin:0 0 12px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.12;margin:0 0 16px;letter-spacing:-.02em}
+.lead{font-size:18px;color:var(--muted);max-width:720px;margin:0 0 12px}
+.note{display:inline-block;font-size:14px;color:var(--muted);background:var(--accent-soft);border-radius:8px;padding:8px 12px;margin-top:8px}
+figure{margin:24px 0 8px}figure img{width:100%;border-radius:10px;border:1px solid var(--border);display:block}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+section{padding:40px 0;border-top:1px solid var(--border)}h2{font-size:24px;margin:0 0 16px;letter-spacing:-.01em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px}.box h3{margin:0 0 8px;font-size:16px}
+.box p,.box li{color:var(--muted);font-size:15px}.box ul{margin:0;padding-left:18px}.box p{margin:0}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:9px 12px;border-top:1px solid var(--border);vertical-align:top}th{background:var(--accent-soft);color:var(--text);border-top:0}
+td code{font-family:"JetBrains Mono",monospace;font-size:13px}
+pre{background:var(--code);color:var(--code-text);border-radius:12px;padding:18px;overflow-x:auto;font:13px/1.55 "JetBrains Mono",monospace;margin:0 0 16px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}.tag{font-family:"JetBrains Mono",monospace;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}.btn{display:inline-block;padding:10px 18px;border-radius:8px;font-weight:600;font-size:15px;border:1px solid var(--border);color:var(--text);background:var(--surface)}
+.btn.primary{background:#0f1342;border-color:#0f1342;color:#fff}.btn:hover{text-decoration:none;filter:brightness(1.05)}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.more a{display:block;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;color:var(--text);font-weight:600}
+footer{padding:32px 0 48px;color:var(--muted);font-size:14px;border-top:1px solid var(--border)}</style></head><body>
+<nav><div class="wrap"><a class="logo" href="../index.html">Adriana Smock</a><ul>
+<li><a href="../index.html#samples">Samples</a></li><li><a href="../index.html#projects">Work</a></li><li><a href="../index.html#contact">Contact</a></li></ul></div></nav>
+<div class="wrap">
+<header>
+  <p class="eyebrow">Technical sample · SQL Server · Power BI</p>
+  <h1>Power BI Excel-to-SQL Server Migration Plan</h1>
+  <p class="lead">How do you move a Power BI report off Excel files and onto SQL Server without breaking a single number? This five-step plan stages and cleans the data in SQL Server, gives Power BI read-only access, repoints the queries and validates every total before go-live.</p>
+  <span class="note">Saltbrush Snack Co. is a fictional brand. The figures and code are illustrative examples, not taken from an employer or client.</span>
+  <figure><a href="../images/samples/sql-server-migration.png"><img src="../images/samples/sql-server-migration.png" alt="Architecture diagram: today, Excel files on a shared drive feed Power Query cleanup inside the Power BI file; after migration, Excel or ERP data loads into SQL Server staging tables for cleanup and checks, then reporting tables with a read-only login feed the Power BI Service on a scheduled refresh" width="1344" height="554"></a>
+  <figcaption>Current vs. future architecture. Click to open full size.</figcaption></figure>
+  <div class="tags"><span class="tag">SQL Server</span><span class="tag">T-SQL</span><span class="tag">Power Query</span><span class="tag">Power BI Service</span><span class="tag">Data validation</span><span class="tag">Data migration</span></div>
+  <div class="btns"><a class="btn primary" href="docs/power-bi-excel-to-sql-server-migration-plan.pdf">Download the full plan (PDF)</a><a class="btn" href="#steps">See the five steps</a></div>
+</header>
+<section id="steps"><div class="grid">
+  <div class="box"><h3>The five steps</h3><ul><li><b>Stage, clean and load:</b> Excel sheets land in staging tables, SQL reproduces each Power Query cleanup step, and data loads in key order (Products, Customers, Sales)</li><li><b>Read-only access:</b> Power BI gets SELECT on the three reporting tables only, with credentials kept out of code</li><li><b>Repoint Power BI:</b> only the source steps change; query names, columns and data types stay compatible, so measures and visuals keep working</li><li><b>Validate:</b> row counts, distinct keys and monthly units, gross sales, discounts and net sales must match to the cent</li><li><b>Refresh and handoff:</b> gateway and credentials, scheduled refresh, failure alerts and documentation</li></ul></div>
+  <div class="box"><h3>Safeguards built in</h3><ul><li><b>Backup and rollback:</b> the original report stays live until the client approves the new one</li><li><b>Data quality checks:</b> duplicate keys, missing values, bad data types and orphaned records are caught before the final load</li><li><b>Ongoing ingestion:</b> a plan for how new data reaches SQL Server after go-live, agreed before the Excel files are retired</li><li><b>Clear scope:</b> assumptions and out-of-scope items are listed up front</li></ul></div>
+</div></section>
+<section><h2>Power Query: before and after</h2>
+  <p class="lead" style="font-size:16px">The cleanup moves into SQL Server, so the query shrinks to its source steps. Server and database are Power BI parameters.</p>
+<pre><code>// Before: reads Excel
+let
+    Source   = Excel.Workbook(File.Contents("S:\Reports\Sales_2026.xlsx"), null, true),
+    Orders   = Source{[Item="Orders",Kind="Sheet"]}[Data],
+    Promoted = Table.PromoteHeaders(Orders, [PromoteAllScalars=true]),
+    Typed    = Table.TransformColumnTypes(Promoted, {{"OrderDate", type date}, {"Units", Int64.Type}, {"GrossSales", type number}, {"Discounts", type number}}),
+    NoBlanks = Table.SelectRows(Typed, each [OrderID] &lt;&gt; null),
+    AddNet   = Table.AddColumn(NoBlanks, "NetSales", each [GrossSales] - [Discounts], type number)
+in
+    AddNet
+
+// After: reads SQL Server
+let
+    Source = Sql.Database(ServerName, DatabaseName),
+    Sales  = Source{[Schema="reporting",Item="Sales"]}[Data],
+    Typed  = Table.TransformColumnTypes(Sales, {{"GrossSales", type number}, {"Discounts", type number}, {"NetSales", type number}})
+in
+    Typed</code></pre></section>
+<section><h2>Validation query</h2>
+  <p class="lead" style="font-size:16px">Monthly totals from SQL Server are compared with the same figures in the original report. Go-live waits until every month matches.</p>
+<pre><code>SELECT
+    FORMAT(OrderDate, 'yyyy-MM') AS SalesMonth,
+    COUNT(*)                     AS OrderLines,
+    SUM(Units)                   AS Units,
+    SUM(GrossSales)              AS GrossSales,
+    SUM(Discounts)               AS Discounts,
+    SUM(NetSales)                AS NetSales
+FROM reporting.Sales
+GROUP BY FORMAT(OrderDate, 'yyyy-MM')
+ORDER BY SalesMonth;</code></pre>
+  <div class="box"><p>This is a portfolio sample. The SQL and Power Query are illustrative examples written for invented data. On a client project, every script is run and tested in the client's environment, and the client approves the results before go-live.</p></div>
+  <div class="btns"><a class="btn primary" href="https://synesisanalytics.com/consultation">Moving your reports to SQL Server? Book a consultation</a><a class="btn" href="../index.html#samples">All samples</a></div>
+</section>
+<section><h2>More samples</h2><div class="more"><a href="cac-unit-economics.html">CAC &amp; unit economics &rarr;</a><a href="promotion-analysis.html">Promotion analysis &rarr;</a><a href="pricing-profitability.html">Pricing &amp; profitability &rarr;</a><a href="sku-profitability.html">SKU profitability &rarr;</a><a href="retail-sell-through.html">Retail sell-through &rarr;</a><a href="inventory-weeks-of-supply.html">Inventory &amp; weeks of supply &rarr;</a><a href="forecast-accuracy.html">Forecast accuracy &rarr;</a><a href="trade-spend-margin.html">Trade spend &amp; margin &rarr;</a></div></section>
+</div>
+<footer><div class="wrap">© 2026 Adriana Smock · Sample built with invented data</div></footer>
+</body></html>
